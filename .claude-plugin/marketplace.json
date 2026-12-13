@@ -9,7 +9,7 @@
       "name": "breezybot-core",
       "source": "./plugins/breezybot-core",
       "description": "Core BreezyBot skills, starting with goal: set a completion condition and keep working until a separate judge says it is met.",
-      "version": "1.0.0"
+      "version": "1.0.1"
     }
   ]
 }

@@ -1,7 +1,7 @@
 ---
 name: Goal
 description: Set a completion condition and keep working turn after turn until a separate judge says it is met. /goal <condition> starts it, /goal shows its status, /goal clear stops it.
-version: 1.0.0
+version: 1.0.1
 tags: [workflow, autonomy, goal]
 ---
 
@@ -30,3 +30,5 @@ after turn, until it holds.
    exist), say so plainly, with the reason, so the judge can end it.
 5. If the condition sets its own bound ("or stop after 5 turns", "within 10 records"), keep to it.
 6. Keep each reply short: what you did this turn, the evidence, and what is next.
+7. Before you say the goal is met, read the condition again and check each part of it against the evidence on the
+   page. Name any part that is still open.
