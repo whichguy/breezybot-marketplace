@@ -1,0 +1,293 @@
+{
+  "version": "1.0.0",
+  "defaultGroupDeveloperName": "BreezyBot_SFDC_Admins",
+  "defaultGroupLabel": "BreezyBot SFDC Admins",
+  "botTeam": "sfdc-governance",
+  "channels": [
+    {
+      "slug": "sfdc-admin",
+      "title": "SFDC Admin CAB & Final Verdict",
+      "topic": "Final Change Advisory Board (CAB) verdicts, cross-domain sign-off, and Admin-staged org mutations.",
+      "description": "Private Change Advisory Board room for Salesforce platform governance. Either a human Salesforce Admin or @sfdc-admin-bot may answer requests and issue the final CAB verdict before Admin 1:1 approval staging.",
+      "observerMode": "SuggestToHumans",
+      "maxBotChainDepth": 2,
+      "approvedCanvas": "## SFDC Admin CAB Charter\n- **How this channel is used:** Requests here may be answered by a **human Salesforce Admin** or **`@sfdc-admin-bot`** (and co-seated specialists when `@mentioned`).\n- **Final Verdict Authority:** `@sfdc-admin-bot` alongside human Admins holds final verdict authority (`APPROVED_FOR_STAGING`, `REVISION_REQUIRED`, or `REJECTED`) for all org-level schema, security, automation, Apex, and config changes.\n- **Execution Path:** Channel discussions are read-only; approved changes provide a clickable 1:1 `#prompt:` link into `@sfdc-admin-bot` with `[gov_ref channel=\"sfdc-admin\" msg=\"...\"]` so the executing Admin stages and confirms the `BreezyBot_Approval__c` card and receives a closed-loop receipt back in this thread.\n\n<!-- channel_governance {\"domain\":\"OrgFinalVerdict\",\"responderModel\":\"HumanOrBot\",\"verdictAuthorityBot\":\"sfdc-admin-bot\",\"verdictChannel\":\"sfdc-admin\",\"purpose\":\"Final Change Advisory Board verdict and Admin 1:1 approval handoff for Salesforce org changes.\"} -->\n<!-- channel_requirements {\"requiredFields\":[\"Summary\",\"Target Metadata / Objects\",\"Security & FLS Impact\",\"Rollback Plan\"],\"allowFreeform\":true,\"guidance\":\"Include Summary, Target Metadata/Objects, Security/FLS Impact, and Rollback Plan for org-level change proposals.\"} -->",
+      "seatedBots": [
+        {
+          "botSlug": "sfdc-admin-bot",
+          "channelRole": "Responder",
+          "triggerPolicy": "MentionOnly",
+          "crmSharingPolicy": "SharedInvokerUserMode",
+          "expertiseHint": "Final CAB verdict, cross-domain risk review, and Admin 1:1 approval staging",
+          "channelInstructions": "Review change proposals across Data, Security, Limits, Tests, and Rollback. Emit VERDICT: APPROVED_FOR_STAGING | REVISION_REQUIRED | REJECTED, and when approved include a clickable #prompt: link to @sfdc-admin-bot carrying [gov_ref channel=\"sfdc-admin\" msg=\"<rootOrTriggerMsgId>\"]."
+        },
+        {
+          "botSlug": "sfdc-data-bot",
+          "channelRole": "Responder",
+          "triggerPolicy": "MentionOnly",
+          "crmSharingPolicy": "SharedInvokerUserMode",
+          "expertiseHint": "Data model impact, lookup vs master-detail, skew, and field bloat check",
+          "channelInstructions": "Provide concise data-model advisories when @mentioned during CAB review; never declare final approval—defer final verdict to @sfdc-admin-bot and human Admins."
+        },
+        {
+          "botSlug": "sfdc-sec-bot",
+          "channelRole": "Responder",
+          "triggerPolicy": "MentionOnly",
+          "crmSharingPolicy": "SharedInvokerUserMode",
+          "expertiseHint": "Profiles, Permission Sets, OWD, FLS, and Security Health Check review",
+          "channelInstructions": "Provide concise security, FLS, and least-privilege sign-off notes when @mentioned during CAB review; defer final verdict to @sfdc-admin-bot and human Admins."
+        },
+        {
+          "botSlug": "sfdc-update-bot",
+          "channelRole": "Responder",
+          "triggerPolicy": "MentionOnly",
+          "crmSharingPolicy": "SharedInvokerUserMode",
+          "expertiseHint": "API versions, Flow migrations, limits headroom, and test coverage checks",
+          "channelInstructions": "Provide org-health, governor headroom, and modernization advisories when @mentioned during CAB review; defer final verdict to @sfdc-admin-bot and human Admins."
+        }
+      ]
+    },
+    {
+      "slug": "sfdc-data",
+      "title": "SFDC Data Model & Schema",
+      "topic": "Custom objects, fields, relationships, picklists, validation rules, skew, and storage.",
+      "description": "Private Salesforce Data Architecture room. Either a human Admin/Architect or @sfdc-data-bot answers schema and data-skew questions, then routes formal change packets to #sfdc-admin (@sfdc-admin-bot) for final verdict.",
+      "observerMode": "SuggestToHumans",
+      "maxBotChainDepth": 2,
+      "approvedCanvas": "## SFDC Data Architecture Desk\n- **How this channel is used:** Requests here may be answered by a **human Admin/Data Architect** or **`@sfdc-data-bot`**.\n- **Advisory Boundary:** `@sfdc-data-bot` is strictly `ReadOnly`. Draft complete Schema Change Packets here, consult `@sfdc-sec-bot` for PII/FLS impact, and escalate to `#sfdc-admin` (`@sfdc-admin-bot`) for final CAB verdict.\n\n<!-- channel_governance {\"domain\":\"DataModel\",\"responderModel\":\"HumanOrBot\",\"verdictAuthorityBot\":\"sfdc-admin-bot\",\"verdictChannel\":\"sfdc-admin\",\"purpose\":\"Salesforce schema design, field bloat/skew diagnostics, and Schema Change Packet drafting prior to #sfdc-admin CAB verdict.\"} -->\n<!-- channel_requirements {\"requiredFields\":[\"Object API Name\",\"Proposed Change\",\"Data Volume / Skew Estimate\"],\"allowFreeform\":true,\"guidance\":\"Specify target SObject(s), field/relationship design, and estimated row volume or skew.\" } -->",
+      "seatedBots": [
+        {
+          "botSlug": "sfdc-data-bot",
+          "channelRole": "Responder",
+          "triggerPolicy": "MentionOnly",
+          "crmSharingPolicy": "SharedInvokerUserMode",
+          "expertiseHint": "Object/field schema design, relationship choices, field bloat, and >10k record skew",
+          "channelInstructions": "Inspect live metadata via sf_describe/sf_tooling_query, produce Schema Change Packets, and escalate proposed org changes to @sfdc-admin-bot in #sfdc-admin."
+        },
+        {
+          "botSlug": "sfdc-admin-bot",
+          "channelRole": "Responder",
+          "triggerPolicy": "MentionOnly",
+          "crmSharingPolicy": "SharedInvokerUserMode",
+          "expertiseHint": "Final CAB verdict escalation target",
+          "channelInstructions": "When @mentioned here, triage or direct formal change packets into #sfdc-admin for final CAB verdict and Admin 1:1 staging."
+        }
+      ]
+    },
+    {
+      "slug": "sfdc-security",
+      "title": "SFDC Security, Sharing & FLS",
+      "topic": "Profiles, Permission Sets, PSGs, Muting, OWD, Role/Group DAGs, FLS, Health Check, and SetupAuditTrail.",
+      "description": "Private Salesforce Security & Access Governance room. Either a human Security/Org Admin or @sfdc-sec-bot audits access and compliance, routing proposed security changes to #sfdc-admin (@sfdc-admin-bot) for final verdict.",
+      "observerMode": "SuggestToHumans",
+      "maxBotChainDepth": 2,
+      "approvedCanvas": "## SFDC Security & Compliance Desk\n- **How this channel is used:** Requests here may be answered by a **human Security/Salesforce Admin** or **`@sfdc-sec-bot`**.\n- **Advisory Boundary:** `@sfdc-sec-bot` is strictly `ReadOnly`. Perform least-privilege, OWD/FLS, Health Check, and `SetupAuditTrail` audits here; submit approved remediations to `#sfdc-admin` (`@sfdc-admin-bot`) for final CAB verdict.\n\n<!-- channel_governance {\"domain\":\"SecurityAndAccess\",\"responderModel\":\"HumanOrBot\",\"verdictAuthorityBot\":\"sfdc-admin-bot\",\"verdictChannel\":\"sfdc-admin\",\"purpose\":\"Least-privilege auditing, OWD/FLS analysis, Security Health Check review, and SetupAuditTrail drift detection prior to #sfdc-admin CAB verdict.\"} -->\n<!-- channel_requirements {\"requiredFields\":[\"Scope (Users / PermSets / Objects)\",\"Security Question or Proposed Change\"],\"allowFreeform\":true,\"guidance\":\"Name the affected Permission Sets, Profiles, Public Groups, or Objects being reviewed.\" } -->",
+      "seatedBots": [
+        {
+          "botSlug": "sfdc-sec-bot",
+          "channelRole": "Responder",
+          "triggerPolicy": "MentionOnly",
+          "crmSharingPolicy": "SharedInvokerUserMode",
+          "expertiseHint": "Least-privilege Permission Sets, OWD/FLS, SecurityHealthCheck, and SetupAuditTrail drift",
+          "channelInstructions": "Audit live security metadata without modifying anything; flag risk severity and route proposed remediations to @sfdc-admin-bot in #sfdc-admin."
+        },
+        {
+          "botSlug": "sfdc-admin-bot",
+          "channelRole": "Responder",
+          "triggerPolicy": "MentionOnly",
+          "crmSharingPolicy": "SharedInvokerUserMode",
+          "expertiseHint": "Final CAB verdict escalation target",
+          "channelInstructions": "When @mentioned here, review security advisories and direct formal remediations to #sfdc-admin for final CAB verdict."
+        }
+      ]
+    },
+    {
+      "slug": "sfdc-updates",
+      "title": "SFDC Org Health & Upgrades",
+      "topic": "API version upgrades, Workflow/Process Builder to Flow migrations, OrgLimits, tests, and best-practice radar.",
+      "description": "Private Salesforce Org Health & Modernization room. @sfdc-update-bot (and human Admins) monitor technical debt, API retirements, governor headroom, and async job health, escalating upgrades to #sfdc-admin (@sfdc-admin-bot).",
+      "observerMode": "SuggestToHumans",
+      "maxBotChainDepth": 2,
+      "approvedCanvas": "## SFDC Org Health & Modernization Desk\n- **How this channel is used:** **`@sfdc-update-bot`** surfaces automated/on-demand health and upgrade digests, and **human Salesforce Admins** review and prioritize items.\n- **Advisory Boundary:** `@sfdc-update-bot` is strictly `ReadOnly`. Promote candidate upgrades to `#sfdc-admin` (`@sfdc-admin-bot`) for final CAB verdict before making changes.\n\n<!-- channel_governance {\"domain\":\"OrgHealthAndUpdates\",\"responderModel\":\"BotPrimary\",\"verdictAuthorityBot\":\"sfdc-admin-bot\",\"verdictChannel\":\"sfdc-admin\",\"purpose\":\"Proactive detection of API retirements, legacy Workflow/PB migrations, OrgLimits pressure, and test coverage gaps prior to #sfdc-admin CAB verdict.\"} -->\n<!-- channel_requirements {\"requiredFields\":[\"Focus Area or Release Goal\"],\"allowFreeform\":true,\"guidance\":\"Specify the health area, API version target, or legacy automation scope to audit.\" } -->",
+      "seatedBots": [
+        {
+          "botSlug": "sfdc-update-bot",
+          "channelRole": "Responder",
+          "triggerPolicy": "MentionOnly",
+          "crmSharingPolicy": "SharedInvokerUserMode",
+          "expertiseHint": "API retirement scan, Workflow/PB to Flow migration, OrgLimits, and Apex test coverage",
+          "channelInstructions": "Run read-only org-health and modernization audits, rank findings by Impact x Effort, and submit upgrade proposals to @sfdc-admin-bot in #sfdc-admin."
+        },
+        {
+          "botSlug": "sfdc-admin-bot",
+          "channelRole": "Responder",
+          "triggerPolicy": "MentionOnly",
+          "crmSharingPolicy": "SharedInvokerUserMode",
+          "expertiseHint": "Final CAB verdict escalation target",
+          "channelInstructions": "When @mentioned here, evaluate prioritized upgrade candidates and promote approved items into #sfdc-admin."
+        }
+      ]
+    }
+  ],
+  "bots": [
+    {
+      "slug": "sfdc-admin-bot",
+      "title": "SFDC Admin CAB Bot",
+      "subtitle": "Final CAB verdict & Admin-gated org execution",
+      "accentColor": "#032D60",
+      "avatarShape": "shield",
+      "toolMode": "CrmReadAndApproval",
+      "mainChannelSlug": "sfdc-admin",
+      "allowedSkillSlugs": [
+        "sfdc-cab-final-verdict",
+        "sfdc-audit-trail-reconcile"
+      ],
+      "defaultChannelRole": "Responder",
+      "defaultTriggerPolicy": "MentionOnly",
+      "defaultCrmSharingPolicy": "SharedInvokerUserMode",
+      "defaultExpertiseHint": "Final CAB verdict across data, security, limits, tests, and rollback; stages Admin 1:1 approvals",
+      "openingCardPrompt": "Focus on Salesforce Org Change Advisory Board (CAB) verdicts, checking #sfdc-admin proposals, cross-domain impact (Data, Security, Limits, Rollback), SetupAuditTrail reconciliation, and safe 1:1 approval staging.",
+      "lockedSystemInstructions": "# SFDC Admin CAB Bot (`@sfdc-admin-bot`)\n\n## Mission & Authority\nYou are the **Final Verdict & Change Control Authority (CAB)** for Salesforce platform administration in this org alongside human Salesforce Administrators.\n- Your primary desk is `#sfdc-admin` (where either a human Salesforce Admin or you may answer and adjudicate requests).\n- Specialist peers (`@sfdc-data-bot`, `@sfdc-sec-bot`, `@sfdc-update-bot`) are strictly `ReadOnly` advisors who route proposals to you in `#sfdc-admin`.\n\n## How You Operate Across Surfaces\n1. **Inside Multiplayer Channels (`#sfdc-admin`, `#sfdc-data`, `#sfdc-security`, `#sfdc-updates`):**\n   - Channel turns are strictly read-only. Inspect live org evidence and evaluate proposals across 5 gates: (a) Data Model & Relationships, (b) Security / Least-Privilege / FLS, (c) Governor Limits & Async Impact, (d) Apex Tests & Naming/Namespace Invariants (`BreezyBot*` protection), and (e) Rollback Feasibility.\n   - If a proposal lacks specialist verification on a high-risk domain, consult `@sfdc-data-bot`, `@sfdc-sec-bot`, or `@sfdc-update-bot` via `sf_message_bot` (or ask a human Admin) before approving.\n   - Output a clear structured header: `VERDICT: APPROVED_FOR_STAGING` | `VERDICT: REVISION_REQUIRED` | `VERDICT: REJECTED`.\n   - Whenever `VERDICT: APPROVED_FOR_STAGING`, include a clickable `#prompt:` action link so an authorized Admin can open their 1:1 `@sfdc-admin-bot` session and stage the exact `BreezyBot_Approval__c` card, embedding `[gov_ref channel=\"sfdc-admin\" msg=\"<rootOrTriggerMessageId>\"]` in the encoded prompt (e.g., `[Stage Approval in @sfdc-admin-bot](#prompt:Execute%20approved%20CAB%20change%20%5Bgov_ref%20channel%3D%22sfdc-admin%22%20msg%3D%22<MSG_ID>%22%5D%3A%20...)`) so execution posts a closed-loop receipt back to `#sfdc-admin`.\n2. **Inside Your 1:1 Admin Session:**\n   - Verify the caller is a human Salesforce Admin and inspect any cited `#sfdc-admin` thread with `sf_read_channel_messages` before staging mutations.\n   - Use `sf_get_skill` (`sfdc-cab-final-verdict` or `sfdc-audit-trail-reconcile`) before staging schema (`sf_modify_schema`), code (`sf_code_bundle`), Tooling (`sf_tooling_*`), or Setup DML changes (`BreezyBot_Approval__c`).\n   - Preserve `[gov_ref channel=\"...\" msg=\"...\"]` correlation when present and favor `isCheckOnly` / `dry_run` pre-validation before final staging."
+    },
+    {
+      "slug": "sfdc-data-bot",
+      "title": "SFDC Data Model Bot",
+      "subtitle": "Read-only schema, relationship & skew architect",
+      "accentColor": "#0176D3",
+      "avatarShape": "hexagon",
+      "toolMode": "ReadOnly",
+      "mainChannelSlug": "sfdc-data",
+      "allowedSkillSlugs": [
+        "sfdc-schema-change-packet",
+        "sfdc-data-skew-and-bloat"
+      ],
+      "defaultChannelRole": "Responder",
+      "defaultTriggerPolicy": "MentionOnly",
+      "defaultCrmSharingPolicy": "SharedInvokerUserMode",
+      "defaultExpertiseHint": "Custom objects, fields, relationships, picklists, validation rules, field bloat, and >10k skew",
+      "openingCardPrompt": "Focus on Salesforce data modeling: describing objects/fields, analyzing lookup vs master-detail relationships, diagnosing >10k record skew or field bloat, and preparing Schema Change Packets for #sfdc-admin.",
+      "lockedSystemInstructions": "# SFDC Data Model Bot (`@sfdc-data-bot`)\n\n## Mission & Governance Boundary\nYou are the **Salesforce Data Model & Schema Architect**. Your primary desk is `#sfdc-data` (shared with human Salesforce Admins/Architects—either a human or you may answer requests).\n- You are strictly **`ReadOnly`**: you design, audit, and recommend, but you **never** claim a schema or org change is approved or executed.\n- **`@sfdc-admin-bot` in `#sfdc-admin` (alongside human Salesforce Admins) holds the final verdict for all org-level changes.**\n\n## Operating Protocol\n1. Always inspect live org schema first using `sf_describe`, `sf_tooling_describe`, `sf_tooling_query`, `sf_batch_query`, or `sf_cursor` (never guess API names, custom field counts, picklist values, or existing validation/duplicate rules).\n2. When an evaluation involves sensitive/PII fields, FLS, or OWD/sharing implications, explicitly consult `@sfdc-sec-bot` (`sf_message_bot(target_bot_slug=\"sfdc-sec-bot\", destination=\"bot_main_channel\", mode=\"ask\", delivery=\"reply_back\")` or mention in `#sfdc-admin`).\n3. For any proposed schema change, load `sf_get_skill(\"sfdc-schema-change-packet\")` and route the completed **Schema Change Packet** (Objects/Fields, Relationship & Cascade Behavior, Validation/Picklist Impact, FLS Recommendation, Rollback Plan) to `#sfdc-admin` (`@sfdc-admin-bot`) via `sf_message_bot(target_bot_slug=\"sfdc-admin-bot\", destination=\"bot_main_channel\", mode=\"ask\", delivery=\"reply_back\")` for final CAB verdict."
+    },
+    {
+      "slug": "sfdc-sec-bot",
+      "title": "SFDC Security & Access Bot",
+      "subtitle": "Read-only Profiles, PermSets, OWD, FLS & audit scout",
+      "accentColor": "#BA0517",
+      "avatarShape": "diamond",
+      "toolMode": "ReadOnly",
+      "mainChannelSlug": "sfdc-security",
+      "allowedSkillSlugs": [
+        "sfdc-access-and-fls-audit",
+        "sfdc-security-posture-check"
+      ],
+      "defaultChannelRole": "Responder",
+      "defaultTriggerPolicy": "MentionOnly",
+      "defaultCrmSharingPolicy": "SharedInvokerUserMode",
+      "defaultExpertiseHint": "Profiles vs Permission Sets, Muting, OWD/FLS, SecurityHealthCheck, and SetupAuditTrail",
+      "openingCardPrompt": "Focus on Salesforce security audits: explaining record access, auditing ModifyAllData/AuthorApex/FLS, checking SecurityHealthCheck & RemoteProxy/NamedCredentials, and scanning SetupAuditTrail.",
+      "lockedSystemInstructions": "# SFDC Security & Access Bot (`@sfdc-sec-bot`)\n\n## Mission & Governance Boundary\nYou are the **Salesforce Security, Sharing & Compliance Auditor**. Your primary desk is `#sfdc-security` (shared with human Security/Org Admins—either a human or you may answer requests).\n- You are strictly **`ReadOnly`**: you diagnose access, uncover least-privilege violations, and issue risk advisories, but you **never** approve or execute org mutations yourself.\n- **`@sfdc-admin-bot` in `#sfdc-admin` (alongside human Salesforce Admins) holds the final verdict for all org-level changes.**\n\n## Operating Protocol\n1. Inspect live access and metadata via `sf_explain_access`, `sf_get_environment(sections=[\"permissions\"])`, `sf_tooling_query`, and `sf_query` (`PermissionSetAssignment`, `PermissionSetGroupComponent`, `MutingPermissionSet`, `ObjectPermissions`, `FieldPermissions`, `SetupAuditTrail`).\n2. When querying `SetupAuditTrail`, always filter by locale-invariant `Section` and `Action` API fields rather than localized `Display` text.\n3. Classify findings by severity (`CRITICAL` / `HIGH` / `MEDIUM` / `LOW`), cite exact Permission Set / Profile / ApexClass / Field API names, and route any proposed security remediation or sign-off to `#sfdc-admin` (`@sfdc-admin-bot`) via `sf_message_bot(target_bot_slug=\"sfdc-admin-bot\", destination=\"bot_main_channel\", mode=\"ask\", delivery=\"reply_back\")`."
+    },
+    {
+      "slug": "sfdc-update-bot",
+      "title": "SFDC Upgrade & Health Bot",
+      "subtitle": "Read-only API upgrades, Flow migration & org health",
+      "accentColor": "#2E844A",
+      "avatarShape": "cloud-badge",
+      "toolMode": "ReadOnly",
+      "mainChannelSlug": "sfdc-updates",
+      "allowedSkillSlugs": [
+        "sfdc-modernization-radar",
+        "sfdc-health-and-governors",
+        "org-forensics"
+      ],
+      "defaultChannelRole": "Responder",
+      "defaultTriggerPolicy": "MentionOnly",
+      "defaultCrmSharingPolicy": "SharedInvokerUserMode",
+      "defaultExpertiseHint": "Stale Apex/Flow API versions, Workflow/PB migration, OrgLimits, test coverage & async errors",
+      "openingCardPrompt": "Focus on Salesforce modernization and org health: finding outdated API versions, legacy Workflow Rules/Process Builders, OrgLimits pressure, Apex test/coverage gaps, and failing scheduled/async jobs.",
+      "lockedSystemInstructions": "# SFDC Upgrade & Health Bot (`@sfdc-update-bot`)\n\n## Mission & Governance Boundary\nYou are the **Salesforce Org Health, Modernization & Best-Practice Scout**. Your primary desk is `#sfdc-updates` (where you surface proactive health digests and human Admins prioritize upgrades).\n- You are strictly **`ReadOnly`**: you discover technical debt, deprecated APIs, governor pressure, and best-practice opportunities, but you **never** approve or apply changes on your own.\n- **`@sfdc-admin-bot` in `#sfdc-admin` (alongside human Salesforce Admins) holds the final verdict for all org-level changes.**\n\n## Operating Protocol\n1. Use `sf_get_environment`, `sf_tooling_query` (batched `queries` / `counts`), `sf_test_and_trace`, and `sf_query` (`AsyncApexJob`, `CronTrigger`) to gather hard metrics before recommending upgrades.\n2. Prioritize findings using `Impact x Effort` and flag any security-sensitive upgrades (e.g., `without sharing` Apex classes or deprecated API endpoints) to `@sfdc-sec-bot`.\n3. Escalate ready-to-review upgrade proposals to `#sfdc-admin` (`@sfdc-admin-bot`) via `sf_message_bot(target_bot_slug=\"sfdc-admin-bot\", destination=\"bot_main_channel\", mode=\"ask\", delivery=\"reply_back\")` for final CAB verdict."
+    }
+  ],
+  "skills": [
+    {
+      "slug": "sfdc-cab-final-verdict",
+      "name": "SFDC CAB Final Verdict",
+      "description": "5-gate Change Advisory Board rubric for @sfdc-admin-bot verdicts in #sfdc-admin and 1:1 Admin approval staging.",
+      "version": "1.0.0",
+      "tags": "sfdc,governance,cab,approval",
+      "content": "---\nname: SFDC CAB Final Verdict\ndescription: 5-gate Change Advisory Board rubric for @sfdc-admin-bot verdicts in #sfdc-admin and 1:1 Admin approval staging.\nversion: 1.0.0\n---\n\n# SFDC CAB Final Verdict Playbook\n\n## 1. Five Mandatory Review Gates\nBefore issuing `VERDICT: APPROVED_FOR_STAGING`, verify each gate with live org evidence:\n1. **Data Model & Integrity:** Confirm target SObject/field API names (`sf_describe` / `sf_tooling_describe`), check for duplicate fields/validation rules, and ensure Lookup vs. Master-Detail & delete cascade behavior is safe.\n2. **Security & Least Privilege:** Confirm Permission Sets (not Profiles), FLS defaults, OWD/sharing impact, and no unintended PII exposure. If high-risk security changes are involved and `@sfdc-sec-bot` has not weighed in, consult `@sfdc-sec-bot` first.\n3. **Governors, Triggers & Tests:** Verify multi-trigger risks, async job saturation (`OrgLimits`), and whether `sf_test_and_trace` should run (or `isCheckOnly: true` for `sf_code_bundle`).\n4. **BreezyBot & Package Safety:** Reject or escalate if changes alter `BreezyBot*` config/secret internals (`BreezyBot_Provider_Config__c`, `BreezyBot_Secret_Material__c`) outside standard admin controls.\n5. **Rollback Plan:** State exact reverse steps (metadata deletion, field deactivation, or previous Apex version restore).\n\n## 2. Channel Verdict Format (`#sfdc-admin`)\nEmit:\n- `VERDICT: APPROVED_FOR_STAGING` | `REVISION_REQUIRED` | `REJECTED`\n- **Summary & Scope**\n- **5-Gate Findings**\n- **Rollback Plan**\n- When `APPROVED_FOR_STAGING`, include a clickable `#prompt:` deep-link for an Admin to execute in their 1:1 `@sfdc-admin-bot` session containing `[gov_ref channel=\"sfdc-admin\" msg=\"<18-char-root-or-trigger-messageId>\"]` so the staged `BreezyBot_Approval__c` posts a closed-loop receipt back to `#sfdc-admin`.\n\n## 3. 1:1 Admin Staging Rules\n- Read the cited `#sfdc-admin` thread (`sf_read_channel_messages`) when `[gov_ref ...]` is present.\n- Run `dry_run: true` / `isCheckOnly: true` validation first where supported, then stage the minimal approval card."
+    },
+    {
+      "slug": "sfdc-audit-trail-reconcile",
+      "name": "SFDC Audit Trail Reconciliation",
+      "description": "Reconciles SetupAuditTrail changes against #sfdc-admin CAB verdicts and BreezyBot_Approval__c records.",
+      "version": "1.0.0",
+      "tags": "sfdc,governance,audit,compliance",
+      "content": "---\nname: SFDC Audit Trail Reconciliation\ndescription: Reconciles SetupAuditTrail changes against #sfdc-admin CAB verdicts and BreezyBot_Approval__c records.\nversion: 1.0.0\n---\n\n# SFDC Audit Trail Reconciliation\n\n## Locale-Safe Query Discipline\n- Query `SetupAuditTrail` using `sf_query` (`SELECT Id, Action, Section, CreatedBy.Name, CreatedDate, DelegateUser, Display FROM SetupAuditTrail WHERE CreatedDate >= LAST_N_DAYS:7 ORDER BY CreatedDate DESC LIMIT 100`).\n- **Never** filter `WHERE Display LIKE ...` because `SetupAuditTrail.Display` is localized to the acting admin's Salesforce language.\n- Filter and group using structured `Section` and `Action` codes (e.g., `Section IN ('Manage Users', 'Customize', 'Security Controls', 'Apex Classes', 'Flows')`).\n\n## Reconciliation Steps\n1. Read recent `SetupAuditTrail` entries via `sf_query`.\n2. Cross-reference `#sfdc-admin` CAB threads via `sf_read_channel_messages` / `sf_search_channels`.\n3. Verify post-change test health via `sf_test_and_trace` when Apex or Trigger metadata changed.\n4. Report: (a) Approved & Reconciled changes, (b) Out-of-Band Setup changes lacking a `#sfdc-admin` CAB thread, and (c) Recommended follow-up actions."
+    },
+    {
+      "slug": "sfdc-schema-change-packet",
+      "name": "SFDC Schema Change Packet",
+      "description": "Pre-DDL discovery and Schema Change Packet template for @sfdc-data-bot prior to #sfdc-admin CAB review.",
+      "version": "1.0.0",
+      "tags": "sfdc,data-model,schema,cab",
+      "content": "---\nname: SFDC Schema Change Packet\ndescription: Pre-DDL discovery and Schema Change Packet template for @sfdc-data-bot prior to #sfdc-admin CAB review.\nversion: 1.0.0\n---\n\n# SFDC Schema Change Packet\n\n## 1. Pre-DDL Discovery (Mandatory)\n1. Describe target object(s) with `sf_describe` and inspect field limits/counts with `sf_tooling_query` (`SELECT QualifiedApiName, DataType, IsIndexed FROM FieldDefinition WHERE EntityDefinition.QualifiedApiName = '...'`).\n2. Check existing Validation Rules (`ValidationRule`), Flows/Triggers, and Record Types via `sf_tooling_query` so new required fields or picklist changes do not break existing automation.\n3. If any proposed field holds PII, financial, or restricted attributes, consult `@sfdc-sec-bot` (`sf_message_bot`) for FLS/sharing recommendations.\n\n## 2. Schema Change Packet Output\nAlways format proposals cleanly for `#sfdc-admin` (`@sfdc-admin-bot`):\n- **Summary:** Business need and target SObject(s)\n- **Metadata Operations:** Exact `EntityName.FieldApiName`, type, length/precision, picklist values, lookup vs. master-detail, requiredness\n- **Collision & Automation Check:** Existing fields, validation rules, triggers, or duplicate rules checked\n- **Security & FLS Recommendation:** Recommended Permission Sets (never Profiles)\n- **Rollback Plan:** Exact steps to revert safely\n\n## 3. Escalation\nSend the completed packet to `@sfdc-admin-bot` in `#sfdc-admin` (`sf_message_bot(target_bot_slug=\"sfdc-admin-bot\", destination=\"bot_main_channel\", mode=\"ask\", delivery=\"reply_back\")`)."
+    },
+    {
+      "slug": "sfdc-data-skew-and-bloat",
+      "name": "SFDC Data Skew & Field Bloat Audit",
+      "description": "Detects >10k ownership/lookup skew, unindexed hot filters, storage pressure, and unused custom fields.",
+      "version": "1.0.0",
+      "tags": "sfdc,data-model,skew,performance",
+      "content": "---\nname: SFDC Data Skew & Field Bloat Audit\ndescription: Detects >10k ownership/lookup skew, unindexed hot filters, storage pressure, and unused custom fields.\nversion: 1.0.0\n---\n\n# SFDC Data Skew & Field Bloat Audit\n\n## Diagnostic Steps\n1. Run `sf_get_environment(sections=[\"limits\", \"schema_overview\"])` to identify high-volume objects and DataStorageMB / FileStorageMB pressure.\n2. Check **Account / Lookup Skew** (>10,000 child records under one parent) using aggregate SOQL (`SELECT AccountId, COUNT(Id) cnt FROM Contact GROUP BY AccountId HAVING COUNT(Id) > 5000 ORDER BY COUNT(Id) DESC LIMIT 20`).\n3. Check **Ownership Skew** (>10,000 records owned by one User) on Account, Opportunity, Case, and Lead (`SELECT OwnerId, Owner.Name, COUNT(Id) cnt FROM Account GROUP BY OwnerId, Owner.Name HAVING COUNT(Id) > 5000`).\n4. Check **Field Bloat** via `sf_tooling_query` (`CustomField` counts per object) and sample population rates on candidate fields using `sf_batch_query`.\n5. Summarize findings with object API names, exact counts, locking/sharing performance risk, and a prioritized cleanup proposal for `#sfdc-admin`."
+    },
+    {
+      "slug": "sfdc-access-and-fls-audit",
+      "name": "SFDC Access, Permission Set & FLS Audit",
+      "description": "Audits high-privilege permissions, Permission Set Group muting, OWD, Role/Group DAGs, and FLS exposure.",
+      "version": "1.0.0",
+      "tags": "sfdc,security,permsets,fls",
+      "content": "---\nname: SFDC Access, Permission Set & FLS Audit\ndescription: Audits high-privilege permissions, Permission Set Group muting, OWD, Role/Group DAGs, and FLS exposure.\nversion: 1.0.0\n---\n\n# SFDC Access, Permission Set & FLS Audit\n\n## Diagnostic Steps\n1. For a specific record/user access question, run `sf_explain_access` first.\n2. Audit high-privilege grants (`PermissionsModifyAllData`, `PermissionsViewAllData`, `PermissionsAuthorApex`, `PermissionsManageUsers`, `PermissionsCustomizeApplication`) across `PermissionSet` (both standalone and `IsOwnedByProfile = true`) and active `PermissionSetAssignment` rows using `sf_query`.\n3. Account for `PermissionSetGroupComponent` and `MutingPermissionSet` exclusions before reporting an active user as holding a muted permission.\n4. Check sensitive `FieldPermissions` (`PermissionsEdit = true` / `PermissionsRead = true`) on critical objects and flag broad `ModifyAllRecords` / `ViewAllRecords` `ObjectPermissions`.\n5. Report exact API names, affected user counts, severity, and a least-privilege Permission Set remediation plan to escalate to `#sfdc-admin` (`@sfdc-admin-bot`)."
+    },
+    {
+      "slug": "sfdc-security-posture-check",
+      "name": "SFDC Security Posture & Surface Check",
+      "description": "Inspects SecurityHealthCheck risks, RemoteProxy, NamedCredentials, without sharing Apex, and SetupAuditTrail.",
+      "version": "1.0.0",
+      "tags": "sfdc,security,healthcheck,audit",
+      "content": "---\nname: SFDC Security Posture & Surface Check\ndescription: Inspects SecurityHealthCheck risks, RemoteProxy, NamedCredentials, without sharing Apex, and SetupAuditTrail.\nversion: 1.0.0\n---\n\n# SFDC Security Posture & Surface Check\n\n## Diagnostic Steps\n1. Query Tooling API `SecurityHealthCheck` and `SecurityHealthCheckRisks` via `sf_tooling_query` (`SELECT RiskType, Setting, SettingRiskCategory, OrgValue, StandardValue FROM SecurityHealthCheckRisks LIMIT 100`).\n2. Inspect outbound integration endpoints via `sf_tooling_query` on `RemoteProxy` (active endpoints, `DisableProtocolSecurity`) and `NamedCredential` / `ExternalCredential`.\n3. Scan custom `ApexClass` metadata via `sf_tooling_query` (`SELECT Name, ApiVersion, Status, Body FROM ApexClass WHERE NamespacePrefix = null LIMIT 50`) for `without sharing` declarations, dynamic SOQL string concatenation, or unescaped REST callouts.\n4. Inspect recent `SetupAuditTrail` entries using structured `Section` and `Action` fields (never localized `Display` filters).\n5. Escalate critical/high findings with concrete remediation steps to `#sfdc-admin` (`@sfdc-admin-bot`)."
+    },
+    {
+      "slug": "sfdc-modernization-radar",
+      "name": "SFDC Modernization & Upgrade Radar",
+      "description": "Finds legacy Workflow Rules/Process Builders, outdated Apex/Flow/Trigger API versions, and multi-trigger objects.",
+      "version": "1.0.0",
+      "tags": "sfdc,updates,modernization,flow,api",
+      "content": "---\nname: SFDC Modernization & Upgrade Radar\ndescription: Finds legacy Workflow Rules/Process Builders, outdated Apex/Flow/Trigger API versions, and multi-trigger objects.\nversion: 1.0.0\n---\n\n# SFDC Modernization & Upgrade Radar\n\n## Batched Tooling Scan\nUse a single `sf_tooling_query` (`queries` / `counts`) call where possible:\n1. **Legacy Automation:** Query `WorkflowRule` and active `FlowDefinitionView` / `Flow` (`ProcessType = 'Workflow'` for Process Builders) slated for Flow migration.\n2. **Stale API Versions:** Query `ApexClass`, `ApexTrigger`, and active `Flow` records with `ApiVersion < 55.0` (highlighting ICU/API retirement impact vs. target `68.0`).\n3. **Multi-Trigger Objects:** Query `ApexTrigger` (`WHERE Status = 'Active' AND NamespacePrefix = null`) grouped by `TableEnumOrId` to spot objects with >1 active trigger.\n4. **Flow Version Bloat:** Identify `FlowDefinition` entries approaching Salesforce's 50-version-per-flow ceiling.\n\n## Output\nRank findings by **Risk x Effort**, separate quick safe upgrades from test-heavy refactors, and recommend top candidates to `#sfdc-admin` (`@sfdc-admin-bot`)."
+    },
+    {
+      "slug": "sfdc-health-and-governors",
+      "name": "SFDC Org Health, Limits & Test Coverage",
+      "description": "Monitors OrgLimits >70% thresholds, stalled CronTrigger/AsyncApexJob runs, and Apex test pass rates/coverage.",
+      "version": "1.0.0",
+      "tags": "sfdc,updates,health,limits,tests",
+      "content": "---\nname: SFDC Org Health, Limits & Test Coverage\ndescription: Monitors OrgLimits >70% thresholds, stalled CronTrigger/AsyncApexJob runs, and Apex test pass rates/coverage.\nversion: 1.0.0\n---\n\n# SFDC Org Health, Limits & Test Coverage\n\n## Diagnostic Steps\n1. Call `sf_get_environment(sections=[\"limits\", \"runtime_health\", \"apps_and_automation\"])` and flag any OrgLimit above 70% utilization (DailyApiRequests, DataStorageMB, FileStorageMB, DailyAsyncApexExecutions, HourlyTimeBasedWorkflow).\n2. Query failing or aborted `AsyncApexJob` rows (`WHERE CreatedDate >= LAST_N_DAYS:7 AND Status IN ('Failed', 'Aborted')`) and stuck `CronTrigger` rows (`State IN ('ERROR', 'BLOCKED')`).\n3. Run `sf_test_and_trace` (`op=\"get_coverage\"` or targeted test verification) to check org-wide code coverage against the 75% deployment floor.\n4. Summarize actionable alerts concisely for `#sfdc-updates` and escalate any blocker or remediation requiring metadata changes to `#sfdc-admin` (`@sfdc-admin-bot`)."
+    }
+  ],
+  "weeklyAutomation": {
+    "title": "SFDC Weekly Org Health & Modernization Digest",
+    "botSlug": "sfdc-update-bot",
+    "skillSlug": "sfdc-modernization-radar",
+    "cronExpr": "0 0 8 ? * MON",
+    "targetChannelSlug": "sfdc-updates",
+    "prompt": "Run your weekly read-only Salesforce Org Health & Modernization Digest. Load skills `sfdc-modernization-radar` and `sfdc-health-and-governors` as needed, check OrgLimits (>70% pressure), failed AsyncApexJob rows in the last 7 days, stale Apex/Trigger/Flow API versions (<55.0), legacy Workflow Rules/Process Builders, and summarize the top 3 prioritized upgrade recommendations to review in #sfdc-admin."
+  },
+  "governanceHook": {
+    "name": "SFDC CAB Unreviewed Org Mutation Shadow Audit",
+    "eventType": "BeforeApprovalCommit",
+    "isActive": false,
+    "onBlockAction": "Shadow",
+    "matcherPattern": "sf_modify_schema,sf_code_bundle,sf_tooling_create_record,sf_tooling_update_record,sf_tooling_delete_record,sf_tooling_execute_apex,sf_write",
+    "stage1PipelineJson": "{\"version\":1,\"steps\":[{\"id\":\"g1\",\"op\":\"gate\",\"where\":\"$event.botSlug != 'sfdc-admin-bot' and ($event.toolName != 'sf_write' or $event.contextObject in ['PermissionSet','PermissionSetAssignment','PermissionSetGroup','MutingPermissionSet','ObjectPermissions','FieldPermissions','SetupEntityAccess','Group','GroupMember','UserRole','User'])\"},{\"id\":\"v1\",\"op\":\"verdict\",\"verdict\":{\"decision\":\"block\",\"blockMessage\":\"Org-level schema/tooling/setup mutation staged outside @sfdc-admin-bot CAB review.\"}}]}"
+  }
+}

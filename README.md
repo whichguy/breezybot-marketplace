@@ -9,6 +9,8 @@ repository, not Apex code, is where BreezyBot's built-in skills (and, later, its
 plugins/breezybot-core/.claude-plugin/plugin.json
 plugins/breezybot-core/skills/goal/SKILL.md           # /goal: keep working until a judge says the condition is met
 plugins/breezybot-core/skills/goal/references/evaluator.md   # the judge's instructions
+plugins/breezybot-core/skills/{learn,org-forensics,followup-and-cadences,skill-distiller}/SKILL.md
+packs/sfdc-governance/pack.json                       # the SFDC governance pack, read by BreezyBot's pack seeding
 tools/check-marketplace.mjs                           # checks the layout against BreezyBot's sync rules
 ```
 
@@ -17,6 +19,18 @@ tools/check-marketplace.mjs                           # checks the layout agains
 | Skill | What it does |
 |---|---|
 | `goal` | `/goal <condition>` sets a completion condition; BreezyBot keeps working turn after turn until a separate judge says it holds. `/goal` shows the status, `/goal clear` stops it. Modelled on Claude Code's `/goal`. |
+| `learn` | `/learn` distills a repeatable workflow from the conversation into a clean `SKILL.md`, staged for review. |
+| `org-forensics`, `followup-and-cadences`, `skill-distiller` | Playbooks that bots and automations load: a read-only org audit recipe, follow-up and cadence recipes, and how to distill a workflow into a skill. |
+
+The `defaults` array on the `breezybot-core` entry of `.claude-plugin/marketplace.json` lists the skills that
+BreezyBot's "Add BreezyBot skills" action turns on in an org. Git decides what a default is. A skill an admin switched
+off stays off when the action runs again.
+
+## Packs
+
+`packs/<name>/pack.json` holds a bundle that BreezyBot's seeding step reads straight from Git (not through the skill
+sync): `packs/sfdc-governance/pack.json` holds the SFDC governance bots, channels, automation, hook and their 8 skills.
+A pack holds its skills inside the JSON and has no `SKILL.md` files, so a skill sync never creates rows for them.
 
 ## How a change reaches an org
 

@@ -87,6 +87,18 @@ for (const plugin of marketplace?.plugins || []) {
         fail(where, `plugin.json version ${pj.version} differs from the marketplace entry ${plugin.version}`);
     }
     const skillsDir = path.join(dir, 'skills');
+    if (plugin.defaults !== undefined) {
+        // "defaults" lists the skills BreezyBot's "Add BreezyBot skills" turns on: each must be a skill folder of this plugin.
+        if (!Array.isArray(plugin.defaults)) fail(where, 'defaults must be an array of skill folder names');
+        else {
+            for (const d of plugin.defaults) {
+                if (typeof d !== 'string' || !fs.existsSync(path.join(skillsDir, d, 'SKILL.md'))) {
+                    fail(where, `defaults names "${d}", which is not a skill folder of this plugin`);
+                }
+            }
+            if (new Set(plugin.defaults).size !== plugin.defaults.length) fail(where, 'defaults lists a skill twice');
+        }
+    }
     if (!fs.existsSync(skillsDir)) continue;
     for (const slug of fs.readdirSync(skillsDir)) {
         const skillDir = path.join(skillsDir, slug);
@@ -127,6 +139,23 @@ for (const plugin of marketplace?.plugins || []) {
             else fail(sw, `${rel} would not sync: companion files go under ${COMPANION_DIRS.join('/, ')}/ and end ${COMPANION_EXT.join(', ')}`);
         }
         if (companions.length > MAX_COMPANIONS) fail(sw, `${companions.length} companion files; BreezyBot keeps ${MAX_COMPANIONS}`);
+    }
+}
+
+// Packs (packs/<name>/pack.json) are read by BreezyBot's seeding step, not by the skill sync: a pack folder must hold a
+// pack.json that parses and no SKILL.md, so a sync never turns a pack's skills into rows of their own.
+const packsDir = path.join(root, 'packs');
+if (fs.existsSync(packsDir)) {
+    for (const pack of fs.readdirSync(packsDir)) {
+        const packDir = path.join(packsDir, pack);
+        if (!fs.statSync(packDir).isDirectory()) continue;
+        const pw = `packs/${pack}`;
+        const packFile = path.join(packDir, 'pack.json');
+        if (!fs.existsSync(packFile)) fail(pw, 'pack.json missing');
+        else readJson(packFile);
+        for (const file of walk(packDir)) {
+            if (path.basename(file) === 'SKILL.md') fail(pw, `${path.relative(packDir, file)}: a pack holds its skills inside pack.json, not as SKILL.md files`);
+        }
     }
 }
 

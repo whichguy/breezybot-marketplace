@@ -1,7 +1,7 @@
 {
   "name": "breezybot-core",
-  "description": "Core BreezyBot skills, starting with goal: set a completion condition and keep working until a separate judge says it is met.",
-  "version": "1.0.2",
+  "description": "Core BreezyBot skills: goal, learn and the org playbooks. The defaults array lists the skills BreezyBot's \"Add BreezyBot skills\" turns on.",
+  "version": "1.1.0",
   "author": {
     "name": "whichguy"
   }
