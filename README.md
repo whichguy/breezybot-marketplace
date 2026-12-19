@@ -9,7 +9,7 @@ repository, not Apex code, is where BreezyBot's built-in skills (and, later, its
 plugins/breezybot-core/.claude-plugin/plugin.json
 plugins/breezybot-core/skills/goal/SKILL.md           # /goal: keep working until a judge says the condition is met
 plugins/breezybot-core/skills/goal/references/evaluator.md   # the judge's instructions
-plugins/breezybot-core/skills/{learn,org-forensics,followup-and-cadences,skill-distiller}/SKILL.md
+plugins/breezybot-core/skills/{learn,org-forensics,followup-and-cadences,skill-distiller,org-security-review}/SKILL.md
 packs/sfdc-governance/pack.json                       # the SFDC governance pack, read by BreezyBot's pack seeding
 tools/check-marketplace.mjs                           # checks the layout against BreezyBot's sync rules
 ```
@@ -20,6 +20,7 @@ tools/check-marketplace.mjs                           # checks the layout agains
 |---|---|
 | `goal` | `/goal <condition>` sets a completion condition; BreezyBot keeps working turn after turn until a separate judge says it holds. `/goal` shows the status, `/goal clear` stops it. Modelled on Claude Code's `/goal`. |
 | `learn` | `/learn` distills a repeatable workflow from the conversation into a clean `SKILL.md`, staged for review. |
+| `org-security-review` | OrgSecInspector's read-only security review: 37 checks in `rules/org-security-rules.json`, each with its verify query, compared with the last review kept in the bot's memory and posted as New, Still open, Resolved or Accepted. |
 | `org-forensics`, `followup-and-cadences`, `skill-distiller` | Playbooks that bots and automations load: a read-only org audit recipe, follow-up and cadence recipes, and how to distill a workflow into a skill. |
 
 The `defaults` array on the `breezybot-core` entry of `.claude-plugin/marketplace.json` lists the skills that
