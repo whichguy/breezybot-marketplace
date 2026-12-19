@@ -1,9 +1,10 @@
 {
-  "_about": "Rules catalog for the org-security-review skill. Keys ending in _ are prefixes: the finding names its subject after the prefix, and {subject} in a verifyQuery is that subject. Run each verifyQuery with sf_query or sf_tooling_query as the bot's owner (user mode). LoginHistory cannot be filtered on Status, Application or ApiType: read the last 7 days by LoginTime and count in the reply.",
+  "_about": "Rules catalog for the org-security-review skill. Keys ending in _ are prefixes: the finding names its subject after the prefix, and {subject} in a verifyQuery is that subject. Run each verifyQuery as the bot's owner (user mode) through the API its queryApi names: soql with sf_query, tooling with sf_tooling_query; none means the check has no query and is reported as not assessed, as its note says. A rule's note says what to do when its object is absent. LoginHistory cannot be filtered on Status, Application or ApiType: read the last 7 days by LoginTime and count in the reply.",
   "rules": {
     "HC_": {
       "violatedControl": "Platform Health Baseline",
       "verifyQuery": "SELECT Setting, SettingRiskCategory, RiskType, OrgValue, StandardValue FROM SecurityHealthCheckRisks",
+      "queryApi": "tooling",
       "featureImpact": "Tightening Security Health Check settings can alter session timeouts, password lockouts, certificate checks, or Lightning/Visualforce clickjacking framing.",
       "errorWatchlist": "LoginHistory lockouts, unexpected re-authentication prompts, or embedded Lightning/Visualforce frame errors.",
       "traceOption": "Inspect EventLogFile (Login/LightningPageView) and 7-day LoginHistory, and test baseline impact in a Sandbox before tightening org-wide.",
@@ -15,6 +16,7 @@
     "INSECURE_REMOTE_SITE": {
       "violatedControl": "TLS & Egress Integrity",
       "verifyQuery": "SELECT SiteName, EndpointUrl, IsActive FROM RemoteProxy WHERE IsActive = true",
+      "queryApi": "tooling",
       "featureImpact": "Deactivating or switching a Remote Site to HTTPS breaks Apex callouts if the downstream host lacks a valid CA-signed TLS certificate.",
       "errorWatchlist": "System.CalloutException: Unauthorized endpoint or SSLPeerUnverifiedException / handshake failures in AsyncApexJob.",
       "traceOption": "Enable a scoped Apex Debug TraceFlag (24h TTL max; logs may capture sensitive payloads) or inspect EventLogFile ApexCallout to verify live usage.",
@@ -26,6 +28,7 @@
     "FLOW_SYSTEM_WITHOUT_SHARING": {
       "violatedControl": "Automation Privilege Context",
       "verifyQuery": "SELECT MasterLabel, ProcessType, RunInMode, VersionNumber FROM Flow WHERE Status = 'Active'",
+      "queryApi": "tooling",
       "featureImpact": "Switching Flow context to User Context will fail runtime steps for standard or Guest users who lack explicit CRUD/FLS on referenced objects.",
       "errorWatchlist": "FlowApplication fault emails: INSUFFICIENT_ACCESS_OR_READONLY, sObject type is not supported, or missing field errors.",
       "traceOption": "Run Flow Debug and enable a scoped Debug TraceFlag (24h TTL max; logs may include field values) or inspect EventLogFile FlowExecution in Sandbox.",
@@ -37,6 +40,7 @@
     "FLOW_SYSTEM_WITH_SHARING": {
       "violatedControl": "Automation Privilege Context",
       "verifyQuery": "SELECT MasterLabel, ProcessType, RunInMode, VersionNumber FROM Flow WHERE Status = 'Active'",
+      "queryApi": "tooling",
       "featureImpact": "Switching internal automation to User Context can break steps for end-users lacking explicit CRUD/FLS on backend helper fields.",
       "errorWatchlist": "FlowApplication fault emails: INSUFFICIENT_ACCESS_OR_READONLY or inaccessible field errors.",
       "traceOption": "Run Flow Debug / EventLogFile FlowExecution review as an unprivileged profile in Sandbox before altering RunInMode.",
@@ -48,6 +52,7 @@
     "CSP_WILDCARD_OR_HTTP": {
       "violatedControl": "Browser & Perimeter CSP",
       "verifyQuery": "SELECT MasterLabel, EndpointUrl, Context, IsApplicableToConnectSrc, IsApplicableToFrameSrc FROM CspTrustedSite WHERE IsActive = true",
+      "queryApi": "tooling",
       "featureImpact": "Narrowing wildcard subdomains or plaintext HTTP hosts can block Lightning Web Components, embedded frames, or third-party scripts/fonts.",
       "errorWatchlist": "Browser DevTools Content-Security-Policy violation reports and broken iframe/fetch LWC renders.",
       "traceOption": "Audit CSP violations in browser console and EventLogFile (LightningPageView) before removing wildcard Trusted URL domains.",
@@ -59,6 +64,7 @@
     "CSP_BROAD_DIRECTIVES": {
       "violatedControl": "Browser & Perimeter CSP",
       "verifyQuery": "SELECT MasterLabel, EndpointUrl, Context, IsApplicableToConnectSrc, IsApplicableToFrameSrc, IsApplicableToImgSrc, IsApplicableToStyleSrc, IsApplicableToFontSrc, IsApplicableToMediaSrc FROM CspTrustedSite WHERE IsActive = true",
+      "queryApi": "tooling",
       "featureImpact": "Unchecking unused CSP directives can block embedded stylesheets, fonts, images, or connect fetch calls on the named third-party host.",
       "errorWatchlist": "Browser DevTools Content-Security-Policy console errors on LWC or Experience Cloud pages.",
       "traceOption": "Review EventLogFile LightningPageView telemetry and browser DevTools console to confirm which directives the integration actually uses.",
@@ -70,6 +76,7 @@
     "ECA_CLIENT_CREDENTIALS_ENABLED": {
       "violatedControl": "OAuth & Session Hardening",
       "verifyQuery": "SELECT Id, MasterLabel, DeveloperName FROM ExternalClientApplication",
+      "queryApi": "tooling",
       "featureImpact": "Disabling Client Credentials Flow immediately breaks headless integrations and M2M services authenticating as this External Client App.",
       "errorWatchlist": "OAuth 400 invalid_client / unauthorized_client errors in external integrations or AI agents.",
       "traceOption": "Inspect SetupAuditTrail, 7-day LoginHistory, and EventLogFile API telemetry for service user logins tied to this app before restricting.",
@@ -81,6 +88,7 @@
     "ECA_SELF_AUTHORIZED_POLICY": {
       "violatedControl": "OAuth & Session Hardening",
       "verifyQuery": "SELECT Id, ExternalClientApplicationId, IsClientCredentialsFlowEnabled, PermittedUsersPolicyType FROM ExtlClntAppOauthPlcyCnfg",
+      "queryApi": "tooling",
       "featureImpact": "Switching PermittedUsersPolicyType from AllSelfAuthorized to AdminApprovedPreAuthorized blocks OAuth token issuance for unassigned users.",
       "errorWatchlist": "OAuth user_not_approved / invalid_grant errors from desktop tools, CLI, or third-party integrations.",
       "traceOption": "Query OauthToken and EventLogFile (Login/ConnectedApp) for 14 days to catalog all authorized users before switching policy.",
@@ -92,6 +100,7 @@
     "ECA_ALL_USERS_PERMITTED": {
       "violatedControl": "OAuth & Session Hardening",
       "verifyQuery": "SELECT Id, ExternalClientApplicationId, IsClientCredentialsFlowEnabled, PermittedUsersPolicyType FROM ExtlClntAppOauthPlcyCnfg",
+      "queryApi": "tooling",
       "featureImpact": "Switching PermittedUsersPolicyType to AdminApprovedPreAuthorized blocks OAuth logins for users without an assigned Profile/Permission Set.",
       "errorWatchlist": "OAuth user_not_approved / invalid_grant errors in connected clients.",
       "traceOption": "Query OauthToken and EventLogFile telemetry to catalog active users before restricting.",
@@ -103,6 +112,7 @@
     "EXCESS_PRIVILEGED_USERS": {
       "violatedControl": "Least Privilege & Admin Hygiene",
       "verifyQuery": "SELECT Assignee.Username, PermissionSet.Name FROM PermissionSetAssignment WHERE IsActive=true AND (PermissionSet.PermissionsModifyAllData=true OR PermissionSet.PermissionsViewAllData=true OR PermissionSet.PermissionsAuthorApex=true OR PermissionSet.PermissionsManageUsers=true OR PermissionSet.PermissionsCustomizeApplication=true)",
+      "queryApi": "soql",
       "featureImpact": "Revoking admin permissions or downgrading profiles can immediately halt CI/CD deployments, integration jobs, or scheduled flows.",
       "errorWatchlist": "INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, AsyncApexJob failures, or API 403 / Insufficient Privileges.",
       "traceOption": "Inspect EventLogFile (API/Setup), 7-day LoginHistory, and 14-day SetupAuditTrail for each listed admin before removing permissions.",
@@ -114,6 +124,7 @@
     "STALE_PRIVILEGED_USERS": {
       "violatedControl": "Least Privilege & Admin Hygiene",
       "verifyQuery": "SELECT Id, Username, LastLoginDate FROM User WHERE IsActive=true AND UserType='Standard' AND (Profile.PermissionsModifyAllData=true OR Profile.PermissionsViewAllData=true OR Profile.PermissionsAuthorApex=true OR Profile.PermissionsManageUsers=true OR Profile.PermissionsCustomizeApplication=true) ORDER BY LastLoginDate ASC",
+      "queryApi": "soql",
       "featureImpact": "Freezing or deactivating stale accounts may pause Scheduled Apex, Flow ownership, or headless OAuth integrations owned by them.",
       "errorWatchlist": "AsyncApexJob 'Inactive User' failures, OAuth invalid_grant, or BreezyBot automation owner pause alerts.",
       "traceOption": "Check Setup > Scheduled Jobs, CronTrigger, EventLogFile API, and 90-day LoginHistory before freezing.",
@@ -125,6 +136,7 @@
     "BROAD_PERMISSION_SET": {
       "violatedControl": "Least Privilege & Admin Hygiene",
       "verifyQuery": "SELECT Id, Name FROM PermissionSet WHERE IsOwnedByProfile=false AND (PermissionsModifyAllData=true OR PermissionsViewAllData=true OR PermissionsAuthorApex=true OR PermissionsManageUsers=true OR PermissionsCustomizeApplication=true)",
+      "queryApi": "soql",
       "featureImpact": "Removing system permissions from a shared Permission Set affects every assigned user simultaneously.",
       "errorWatchlist": "Missing tab/object permissions or Setup access denied errors for delegated admins.",
       "traceOption": "Audit active PermissionSetAssignments, PermissionSetGroup inclusions, and EventLogFile admin actions before editing.",
@@ -136,6 +148,7 @@
     "SSO_IDP_MFA_VERIFY": {
       "violatedControl": "OAuth & Session Hardening",
       "verifyQuery": "SELECT Id, DeveloperName FROM SamlSsoConfig",
+      "queryApi": "soql",
       "featureImpact": "Requiring Salesforce-native MFA alongside IdP MFA without High-Assurance session mapping causes double MFA prompts.",
       "errorWatchlist": "Users prompted twice for MFA at login or SSO sessions failing High-Assurance policy checks.",
       "traceOption": "Audit EventLogFile Login/SSO telemetry and LoginHistory Status over 7 days for SSO users.",
@@ -147,6 +160,8 @@
     "MFA_ENROLLMENT_GAP": {
       "violatedControl": "OAuth & Session Hardening",
       "verifyQuery": "SELECT UserId, HasUserVerifiedEmailAddress, HasTOTP FROM TwoFactorMethodsInfo",
+      "queryApi": "soql",
+      "note": "TwoFactorMethodsInfo is not queryable in every org or for every user (one sandbox answered \"sObject type is not supported\" through both APIs). Then report the check as not assessed and point to Setup > Identity Verification and Health Check; never count enrollment from another object.",
       "featureImpact": "Enforcing MFA without registering verification methods locks out active users and breaks non-API UI scripts.",
       "errorWatchlist": "Users blocked at login with MFA registration prompt or headless UI scripts failing authentication.",
       "traceOption": "Run MFA Readiness / check TwoFactorMethodsInfo enrollment coverage and EventLogFile Login telemetry before enabling org-wide MFA.",
@@ -158,6 +173,7 @@
     "CONNECTED_APP_SELF_AUTH": {
       "violatedControl": "OAuth & Session Hardening",
       "verifyQuery": "SELECT Id, Name, OptionsAllowAdminApprovedUsersOnly FROM ConnectedApplication",
+      "queryApi": "soql",
       "featureImpact": "Switching Permitted Users to Admin-approved immediately blocks OAuth token issuance for users lacking an assigned Profile/PermSet.",
       "errorWatchlist": "OAuth error=invalid_grant or user_not_approved in connected integrations, CLI, or mobile apps.",
       "traceOption": "Query OauthToken, EventLogFile ConnectedApp, and 7-day LoginHistory to catalog active users and service accounts first.",
@@ -169,6 +185,7 @@
     "INSECURE_NAMED_CREDENTIAL": {
       "violatedControl": "TLS & Egress Integrity",
       "verifyQuery": "SELECT DeveloperName, Endpoint, PrincipalType FROM NamedCredential",
+      "queryApi": "soql",
       "featureImpact": "Changing Endpoint to https:// fails callouts if the target server only listens on HTTP or presents an untrusted certificate.",
       "errorWatchlist": "CalloutException / SSL handshake failure in Apex callouts referencing callout:<NamedCredential>.",
       "traceOption": "Inspect EventLogFile ApexCallout or enable a scoped Debug TraceFlag (24h TTL max; Callout category) before updating Endpoint.",
@@ -180,6 +197,7 @@
     "WILDCARD_OR_HTTP_CORS": {
       "violatedControl": "Browser & Perimeter CSP",
       "verifyQuery": "SELECT Id, UrlPattern FROM CorsWhitelistEntry",
+      "queryApi": "soql",
       "featureImpact": "Restricting CORS patterns breaks cross-origin UI/REST API requests from external web apps hosted on unmatched origins.",
       "errorWatchlist": "Browser CORS Access-Control-Allow-Origin errors on external portals or single-page apps.",
       "traceOption": "Inspect EventLogFile API/RestApi telemetry or web app analytics to collect exact production origin hostnames first.",
@@ -191,6 +209,7 @@
     "GUEST_PRIVILEGED_OBJECT_ACCESS": {
       "violatedControl": "Guest & Perimeter Isolation",
       "verifyQuery": "SELECT Parent.Name, SobjectType, PermissionsRead, PermissionsEdit, PermissionsDelete, PermissionsViewAllRecords, PermissionsModifyAllRecords FROM ObjectPermissions WHERE PermissionsEdit=true OR PermissionsDelete=true OR PermissionsViewAllRecords=true OR PermissionsModifyAllRecords=true",
+      "queryApi": "soql",
       "featureImpact": "Removing Guest Edit/Delete/ViewAll breaks public anonymous forms, web-to-lead style pages, or unauthenticated Experience Cloud components.",
       "errorWatchlist": "Experience Site 403 / INSUFFICIENT_ACCESS_OR_READONLY errors on public unauthenticated pages.",
       "traceOption": "Enable a Guest User Debug TraceFlag (24h TTL max; sanitize logs) and monitor EventLogFile Site/ApexExecution before revoking object rights.",
@@ -202,6 +221,7 @@
     "GUEST_BROAD_ENTITY_ACCESS": {
       "violatedControl": "Guest & Perimeter Isolation",
       "verifyQuery": "SELECT SetupEntityType, COUNT(Id) FROM SetupEntityAccess WHERE ParentId IN (SELECT Id FROM PermissionSet WHERE Profile.UserType='Guest') GROUP BY SetupEntityType",
+      "queryApi": "soql",
       "featureImpact": "Removing an ApexClass, FlowDefinition, or ApexPage from Guest access breaks public LWC/Aura/Visualforce widgets calling them.",
       "errorWatchlist": "Aura/LWC 'You do not have access to the Apex class' or Flow execution errors for unauthenticated visitors.",
       "traceOption": "Audit Experience Site page usage via EventLogFile (Site/Aura/LightningPageView) to identify unused Guest entities.",
@@ -213,6 +233,8 @@
     "EXPERIENCE_SITE_LIVE_": {
       "violatedControl": "Guest & Perimeter Isolation",
       "verifyQuery": "SELECT Id, Name, Status, OptionsSelfRegistrationEnabled FROM Network WHERE Status = 'Live'",
+      "queryApi": "soql",
+      "note": "Network exists only when Digital Experiences is enabled. If the query answers that the type is not supported, the org has no Experience sites: report the check as not applicable, not as passing.",
       "featureImpact": "Deactivating a site or disabling self-registration halts external customer sign-ups and portal logins.",
       "errorWatchlist": "Portal sign-up errors or 'Site Under Construction' responses for external portal users.",
       "traceOption": "Inspect 7-day Site LoginHistory and EventLogFile Site telemetry to audit active external traffic before editing site configuration.",
@@ -224,6 +246,8 @@
     "EXPERIENCE_SITE_SELF_REG": {
       "violatedControl": "Guest & Perimeter Isolation",
       "verifyQuery": "SELECT Id, Name, Status, OptionsSelfRegistrationEnabled FROM Network WHERE Status = 'Live' AND OptionsSelfRegistrationEnabled = true",
+      "queryApi": "soql",
+      "note": "Network exists only when Digital Experiences is enabled. If the query answers that the type is not supported, the org has no Experience sites: report the check as not applicable, not as passing.",
       "featureImpact": "Disabling Self-Registration immediately blocks anonymous external visitors from creating portal accounts.",
       "errorWatchlist": "Portal self-registration form errors or failed community sign-ups.",
       "traceOption": "Inspect EventLogFile Login/Site telemetry and LoginHistory for recent self-registration volume and assigned Profiles.",
@@ -235,6 +259,7 @@
     "UNPROTECTED_CONTENT_DISTRIBUTION_LINKS": {
       "violatedControl": "Data Exfiltration / Public Links",
       "verifyQuery": "SELECT Id, CreatedDate, ViewCount FROM ContentDistribution WHERE PreferencesPasswordRequired=false AND PreferencesExpires=false",
+      "queryApi": "soql",
       "featureImpact": "Deleting or expiring active ContentDistribution links immediately breaks shared file download URLs distributed externally.",
       "errorWatchlist": "External recipients see 'Content Delivery link has expired or been deleted'.",
       "traceOption": "Query ViewCount / LastViewDate and EventLogFile ContentTransfer telemetry before expiring stale public file links.",
@@ -246,6 +271,7 @@
     "OPEN_EMAIL_SERVICE_SENDERS": {
       "violatedControl": "Guest & Perimeter Isolation",
       "verifyQuery": "SELECT Id, FunctionName, AuthorizedSenders FROM EmailServicesFunction WHERE IsActive = true",
+      "queryApi": "soql",
       "featureImpact": "Restricting AuthorizedSenders drops inbound emails from unlisted customer or vendor domains.",
       "errorWatchlist": "Bounced or silently dropped inbound emails failing to invoke Apex Email Services.",
       "traceOption": "Enable a scoped Debug TraceFlag (24h TTL max; sanitize logs) on the Email Service context user or inspect EventLogFile ApexExecution.",
@@ -257,6 +283,7 @@
     "EMAIL_SERVICE_PRIVILEGED_RUN_AS": {
       "violatedControl": "Least Privilege & Admin Hygiene",
       "verifyQuery": "SELECT Id, LocalPart, EmailDomainName, RunAsUserId, IsActive FROM EmailServicesAddress WHERE IsActive = true",
+      "queryApi": "soql",
       "featureImpact": "Changing an Email Service address RunAsUser away from a System Admin will fail inbound processing if the replacement user lacks object/field CRUD.",
       "errorWatchlist": "ApexEmail exceptions or bounced inbound emails with INSUFFICIENT_ACCESS_OR_READONLY.",
       "traceOption": "Enable a scoped Debug TraceFlag (24h TTL max) on the Email Service RunAsUser and test inbound handling in Sandbox.",
@@ -267,7 +294,9 @@
     },
     "OUTSIDE_AGENTS_ENABLED": {
       "violatedControl": "OAuth & Agent Governance",
-      "verifyQuery": "SELECT Id, Slug__c, Outside_Agent_Mode__c FROM BreezyBot_Channel__c WHERE Status__c = 'Active' LIMIT 200 (only the channels the owner can read; the org's agent list is in BreezyBot Settings > Outside agents)",
+      "verifyQuery": "SELECT Id, Slug__c, Outside_Agent_Mode__c FROM BreezyBot_Channel__c WHERE Status__c = 'Active' LIMIT 200",
+      "queryApi": "soql",
+      "note": "BreezyBot objects and fields carry the org's namespace prefix when BreezyBot is installed as a package (breezyai__BreezyBot_Channel__c, breezyai__Status__c). Only the channels the owner can read; the org's agent list is in BreezyBot Settings > Outside agents.",
       "featureImpact": "Disabling outsideAgentsEnabled immediately blocks all external MCP agent clients from reading or posting in BreezyBot channels.",
       "errorWatchlist": "HTTP 403 / OUTSIDE_AGENTS_DISABLED returned to external MCP agent integrations.",
       "traceOption": "Audit Via_Agent__c channel messages and EventLogFile API logs for allowed External Client Apps.",
@@ -278,7 +307,9 @@
     },
     "UNVERIFIED_PROVIDER_": {
       "violatedControl": "OAuth & Agent Governance",
-      "verifyQuery": "Not readable with the read tools: ask an admin to check provider verification in BreezyBot Settings > Providers, and report the check as not assessed",
+      "verifyQuery": "",
+      "queryApi": "none",
+      "note": "Not readable with the read tools: ask an admin to check provider verification in BreezyBot Settings > Providers, and report the check as not assessed",
       "featureImpact": "Deactivating an unverified provider prevents bots routed to that profile from executing model calls.",
       "errorWatchlist": "Bot turn errors reporting unverified or missing default provider profile.",
       "traceOption": "Check BreezyBot Admin > Providers connectivity status and Run logs.",
@@ -290,6 +321,7 @@
     "OPEN_EXTERNAL_OWD_": {
       "violatedControl": "OWD & Record Sharing",
       "verifyQuery": "SELECT QualifiedApiName, InternalSharingModel, ExternalSharingModel FROM EntityDefinition WHERE QualifiedApiName = '{subject}'",
+      "queryApi": "soql",
       "featureImpact": "Switching External OWD to Private immediately blocks Portal, Experience Cloud, and Guest access not covered by Sharing Sets or Sharing Rules. Note: org-wide sharing recalculation on large tables can run for hours — consider Setup > Defer Sharing Calculations in a maintenance window.",
       "errorWatchlist": "Portal/Experience Cloud users see empty lists or INSUFFICIENT_ACCESS_OR_READONLY errors.",
       "traceOption": "Audit Experience Cloud Profiles, Sharing Sets, and EventLogFile Site/ApexExecution queries in Sandbox before locking External OWD.",
@@ -301,6 +333,7 @@
     "BROAD_INTERNAL_OWD_": {
       "violatedControl": "OWD & Record Sharing",
       "verifyQuery": "SELECT QualifiedApiName, InternalSharingModel, ExternalSharingModel FROM EntityDefinition WHERE QualifiedApiName = '{subject}'",
+      "queryApi": "soql",
       "featureImpact": "Tightening Internal OWD triggers org-wide role/sharing recalculation (may require Defer Sharing Calculations in large orgs) and breaks cross-team reads unless Sharing Rules exist.",
       "errorWatchlist": "Internal users lose visibility into records, dashboards show reduced counts, or reports return fewer rows.",
       "traceOption": "Audit role hierarchy, report visibility, and EventLogFile Report/API usage in Sandbox before changing Internal OWD.",
@@ -312,6 +345,7 @@
     "OPEN_INTERNAL_OWD_SENSITIVE_": {
       "violatedControl": "OWD & Record Sharing",
       "verifyQuery": "SELECT QualifiedApiName, InternalSharingModel, ExternalSharingModel FROM EntityDefinition WHERE QualifiedApiName = '{subject}'",
+      "queryApi": "soql",
       "featureImpact": "Tightening a Crown Jewel Internal OWD from Public Read Only to Private triggers sharing recalculation and restricts cross-team read visibility unless Sharing Rules grant read access.",
       "errorWatchlist": "Cross-team lookup displays, reports, or integrations encounter missing records or QueryException.",
       "traceOption": "Review EventLogFile Report/API access patterns and Role Hierarchy in Sandbox prior to switching Internal OWD to Private.",
@@ -323,6 +357,7 @@
     "DANGEROUS_APEX_PATTERN": {
       "violatedControl": "Code CRUD/FLS & Sharing",
       "verifyQuery": "SELECT Id, Name, ApiVersion, LastModifiedDate FROM ApexClass WHERE NamespacePrefix = null AND IsValid = true",
+      "queryApi": "tooling",
       "featureImpact": "Switching to with sharing or WITH USER_MODE breaks background triggers, system services, or UI tiles when callers lack explicit record or field access.",
       "errorWatchlist": "System.QueryException: sObject type or field is not readable, or INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY.",
       "traceOption": "Enable a scoped Apex Debug TraceFlag (24h TTL max; sanitize logs) for a standard user and inspect EventLogFile ApexExecution.",
@@ -334,6 +369,7 @@
     "APEX_OMITTED_SHARING": {
       "violatedControl": "Code CRUD/FLS & Sharing",
       "verifyQuery": "SELECT Id, Name, ApiVersion, LastModifiedDate FROM ApexClass WHERE NamespacePrefix = null AND Status = 'Active'",
+      "queryApi": "tooling",
       "featureImpact": "Adding with sharing restricts queries when classes that omitted sharing are invoked from controllers, Flows, or triggers on behalf of standard/community users.",
       "errorWatchlist": "Empty query results or missing records for standard/Experience Cloud users.",
       "traceOption": "Check class callers and EventLogFile ApexExecution in Sandbox before adding explicit with sharing.",
@@ -345,6 +381,7 @@
     "APEX_AURA_OR_REST_NO_CRUD_FLS": {
       "violatedControl": "Code CRUD/FLS & Sharing",
       "verifyQuery": "SELECT Id, Name, ApiVersion, LastModifiedDate FROM ApexClass WHERE NamespacePrefix = null AND Status = 'Active'",
+      "queryApi": "tooling",
       "featureImpact": "Adding WITH USER_MODE or AccessLevel.USER_MODE blocks LWC/REST actions for any user whose Permission Set lacks Read/Edit FLS on touched fields.",
       "errorWatchlist": "AuraHandledException / System.NoAccessException: Insufficient permissions: secure query included inaccessible field.",
       "traceOption": "Inspect ObjectPermissions, FieldPermissions, and EventLogFile LightningError/ApexExecution before tightening DML/SOQL.",
@@ -356,6 +393,7 @@
     "APEX_HARDCODED_SECRET": {
       "violatedControl": "Secrets Hygiene",
       "verifyQuery": "SELECT Id, Name, LastModifiedDate FROM ApexClass WHERE NamespacePrefix = null AND Status = 'Active'",
+      "queryApi": "tooling",
       "featureImpact": "Removing an embedded credential breaks external callouts until Named Credentials / External Credentials or Protected Custom Metadata values are populated.",
       "errorWatchlist": "HTTP 401 Unauthorized or NullPointerException in external callouts after deployment.",
       "traceOption": "Inspect the flagged line number in Setup > Apex Classes first to distinguish real credentials from test/placeholder tokens.",
@@ -367,6 +405,7 @@
     "APEX_OUTDATED_API_VERSION": {
       "violatedControl": "Code CRUD/FLS & Sharing",
       "verifyQuery": "SELECT Name, ApiVersion FROM ApexClass WHERE NamespacePrefix=null AND ApiVersion < 55 ORDER BY ApiVersion ASC",
+      "queryApi": "tooling",
       "featureImpact": "Bumping ApiVersion on legacy Apex classes can alter JSON serialization, Visualforce binding, or platform sharing defaults.",
       "errorWatchlist": "Unit test regressions or subtle timezone/date/sharing changes in legacy flows.",
       "traceOption": "Bump ApiVersion in Sandbox and run the full local Apex test suite + EventLogFile ApexExecution regression checks.",
@@ -378,6 +417,7 @@
     "VF_UNESCAPED_OUTPUT": {
       "violatedControl": "Code CRUD/FLS & Sharing",
       "verifyQuery": "SELECT Id, Name, ApiVersion FROM ApexPage WHERE Name = '{subject}'",
+      "queryApi": "tooling",
       "featureImpact": "Re-enabling default HTML escaping displays literal HTML markup tags if the page intentionally renders sanitized rich text.",
       "errorWatchlist": "Visible raw HTML tags in Visualforce page output.",
       "traceOption": "Inspect rendered Visualforce page output in Sandbox and check EventLogFile VisualforceRequest before removing escape='false'.",
@@ -389,6 +429,7 @@
     "RUNTIME_SECURITY_JOB_ERRORS": {
       "violatedControl": "Runtime Violation & Error Telemetry",
       "verifyQuery": "SELECT ApexClass.Name, Status, ExtendedStatus, CreatedDate FROM AsyncApexJob WHERE Status='Failed' ORDER BY CreatedDate DESC LIMIT 50",
+      "queryApi": "soql",
       "featureImpact": "Tightening Remote Sites, OWD, or Permissions before fixing already-failing async jobs amplifies production job failure rates.",
       "errorWatchlist": "AsyncApexJob ExtendedStatus: Unauthorized endpoint, INSUFFICIENT_ACCESS_OR_READONLY, System.SecurityException.",
       "traceOption": "Enable a scoped Debug TraceFlag (24h TTL max; sanitize logs) for the failing job context user or inspect EventLogFile ApexUnexpectedException.",
@@ -400,6 +441,7 @@
     "LOGIN_FAILURE_SPIKE": {
       "violatedControl": "Runtime Violation & Error Telemetry",
       "verifyQuery": "SELECT UserId, Status, Application, LoginTime FROM LoginHistory WHERE LoginTime = LAST_N_DAYS:7 ORDER BY LoginTime DESC LIMIT 200",
+      "queryApi": "soql",
       "featureImpact": "Tightening lockout thresholds or IP ranges during a live failure spike can lock out misconfigured legitimate API clients.",
       "errorWatchlist": "LoginHistory Status: Password Lockout, Restricted IP, Invalid Password.",
       "traceOption": "Monitor LoginHistory and deploy a TransactionSecurityPolicy in Notify/Audit-Only mode or inspect EventLogFile Login.",

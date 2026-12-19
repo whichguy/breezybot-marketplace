@@ -1,7 +1,7 @@
 ---
 name: Org security review
 description: Review this Salesforce org's security configuration with read-only queries, compare it with the last review kept in memory, and post findings as New, Still open, Resolved or Accepted, ordered by severity.
-version: 1.0.0
+version: 1.1.0
 tags: [security, review, readonly]
 ---
 
@@ -32,9 +32,12 @@ when the org has no Event Monitoring licence), a compensating option, the remedi
    and `memory_key` `orgsec.findings` (the last run's findings: key, severity,
    subject, one-line evidence, first seen, last seen) and `orgsec.accepted` (accepted risks: key, subject, who
    accepted, why, the date it was accepted and the date to look again). An empty memory means this is the first run.
-2. **Run the checks.** For each rule run its `verifyQuery` (Tooling objects such as `Flow`, `ApexClass`,
-   `ExternalClientApplication` and `SecurityHealthCheckRisks` through `sf_tooling_query`; the rest through
-   `sf_query`). Keep result sets small (`LIMIT`), and read the body of a class or page with `sf_tooling_get_record`
+2. **Run the checks.** For each rule run its `verifyQuery` exactly as written, through the API its `queryApi` names:
+   `tooling` with `sf_tooling_query`, `soql` with `sf_query`. Do not rewrite a query (no added `COUNT`, no other
+   object): a query you made up is not the check. `none` means the rule has no query; report it as not assessed, as
+   its `note` says. When a query answers that its object is not supported, follow the rule's `note` (not applicable
+   or not assessed), never report it as passing. BreezyBot's own objects carry the org's namespace prefix when
+   BreezyBot is installed as a package (`breezyai__`). Keep result sets small (`LIMIT`), and read the body of a class or page with `sf_tooling_get_record`
    only when a rule needs it (hard-coded secrets, unescaped output, missing sharing or CRUD/FLS checks).
    `LoginHistory` cannot be filtered on `Status`, `Application` or `ApiType`: read the last 7 days by `LoginTime` and
    count the failures yourself.
