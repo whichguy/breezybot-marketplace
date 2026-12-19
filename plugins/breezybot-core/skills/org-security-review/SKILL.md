@@ -1,7 +1,7 @@
 ---
 name: Org security review
 description: Review this Salesforce org's security configuration with read-only queries, compare it with the last review kept in memory, and post findings as New, Still open, Resolved or Accepted, ordered by severity.
-version: 1.1.0
+version: 1.1.1
 tags: [security, review, readonly]
 ---
 

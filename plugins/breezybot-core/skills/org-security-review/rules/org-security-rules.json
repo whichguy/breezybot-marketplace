@@ -295,8 +295,8 @@
     "OUTSIDE_AGENTS_ENABLED": {
       "violatedControl": "OAuth & Agent Governance",
       "verifyQuery": "SELECT Id, Slug__c, Outside_Agent_Mode__c FROM BreezyBot_Channel__c WHERE Status__c = 'Active' LIMIT 200",
-      "queryApi": "soql",
-      "note": "BreezyBot objects and fields carry the org's namespace prefix when BreezyBot is installed as a package (breezyai__BreezyBot_Channel__c, breezyai__Status__c). Only the channels the owner can read; the org's agent list is in BreezyBot Settings > Outside agents.",
+      "queryApi": "none",
+      "note": "BreezyBot blocks its own objects from the read tools, so this check has no query here: report it as not assessed and ask an admin to check each channel's outside-agent mode and the org's agent list in BreezyBot Settings > Outside agents. The query is kept for an admin who runs it outside the bot (BreezyBot objects carry the org's namespace prefix when installed as a package, for example breezyai__BreezyBot_Channel__c).",
       "featureImpact": "Disabling outsideAgentsEnabled immediately blocks all external MCP agent clients from reading or posting in BreezyBot channels.",
       "errorWatchlist": "HTTP 403 / OUTSIDE_AGENTS_DISABLED returned to external MCP agent integrations.",
       "traceOption": "Audit Via_Agent__c channel messages and EventLogFile API logs for allowed External Client Apps.",
@@ -321,7 +321,7 @@
     "OPEN_EXTERNAL_OWD_": {
       "violatedControl": "OWD & Record Sharing",
       "verifyQuery": "SELECT QualifiedApiName, InternalSharingModel, ExternalSharingModel FROM EntityDefinition WHERE QualifiedApiName = '{subject}'",
-      "queryApi": "soql",
+      "queryApi": "tooling",
       "featureImpact": "Switching External OWD to Private immediately blocks Portal, Experience Cloud, and Guest access not covered by Sharing Sets or Sharing Rules. Note: org-wide sharing recalculation on large tables can run for hours — consider Setup > Defer Sharing Calculations in a maintenance window.",
       "errorWatchlist": "Portal/Experience Cloud users see empty lists or INSUFFICIENT_ACCESS_OR_READONLY errors.",
       "traceOption": "Audit Experience Cloud Profiles, Sharing Sets, and EventLogFile Site/ApexExecution queries in Sandbox before locking External OWD.",
@@ -333,7 +333,7 @@
     "BROAD_INTERNAL_OWD_": {
       "violatedControl": "OWD & Record Sharing",
       "verifyQuery": "SELECT QualifiedApiName, InternalSharingModel, ExternalSharingModel FROM EntityDefinition WHERE QualifiedApiName = '{subject}'",
-      "queryApi": "soql",
+      "queryApi": "tooling",
       "featureImpact": "Tightening Internal OWD triggers org-wide role/sharing recalculation (may require Defer Sharing Calculations in large orgs) and breaks cross-team reads unless Sharing Rules exist.",
       "errorWatchlist": "Internal users lose visibility into records, dashboards show reduced counts, or reports return fewer rows.",
       "traceOption": "Audit role hierarchy, report visibility, and EventLogFile Report/API usage in Sandbox before changing Internal OWD.",
@@ -345,7 +345,7 @@
     "OPEN_INTERNAL_OWD_SENSITIVE_": {
       "violatedControl": "OWD & Record Sharing",
       "verifyQuery": "SELECT QualifiedApiName, InternalSharingModel, ExternalSharingModel FROM EntityDefinition WHERE QualifiedApiName = '{subject}'",
-      "queryApi": "soql",
+      "queryApi": "tooling",
       "featureImpact": "Tightening a Crown Jewel Internal OWD from Public Read Only to Private triggers sharing recalculation and restricts cross-team read visibility unless Sharing Rules grant read access.",
       "errorWatchlist": "Cross-team lookup displays, reports, or integrations encounter missing records or QueryException.",
       "traceOption": "Review EventLogFile Report/API access patterns and Role Hierarchy in Sandbox prior to switching Internal OWD to Private.",
