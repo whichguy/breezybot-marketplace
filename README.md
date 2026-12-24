@@ -24,7 +24,8 @@ tools/check-marketplace.mjs                           # checks the layout agains
 | `org-forensics`, `followup-and-cadences`, `skill-distiller` | Playbooks that bots and automations load: a read-only org audit recipe, follow-up and cadence recipes, and how to distill a workflow into a skill. |
 
 The `defaults` array on the `breezybot-core` entry of `.claude-plugin/marketplace.json` lists the skills that
-BreezyBot's "Add BreezyBot skills" action turns on in an org. Git decides what a default is. A skill an admin switched
+BreezyBot's "Add BreezyBot skills" action turns on in an org. Git decides what a default is. `followup-and-cadences` and
+`skill-distiller` are not defaults since 1.3.0: the tools and `learn` say the same. They stay here for orgs that use them. A skill an admin switched
 off stays off when the action runs again.
 
 ## Packs
