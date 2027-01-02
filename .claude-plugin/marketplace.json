@@ -8,9 +8,10 @@
     {
       "name": "breezybot-core",
       "source": "./plugins/breezybot-core",
-      "description": "Core BreezyBot skills: goal, learn and the org playbooks (org-security-review included). The defaults array lists the skills BreezyBot's \"Add BreezyBot skills\" turns on.",
-      "version": "1.4.0",
+      "description": "Core BreezyBot skills: ask, goal, learn and the org playbooks (org-security-review included). The defaults array lists the skills BreezyBot's \"Add BreezyBot skills\" turns on.",
+      "version": "1.5.0",
       "defaults": [
+        "ask",
         "goal",
         "learn",
         "org-forensics",
